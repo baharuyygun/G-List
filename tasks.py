@@ -1,14 +1,32 @@
+import json
+import os
+
+TASKS_FILE = "tasks.json"
+
 TODO = "todo"
-IN_PROGRESS = "in progress"
+IN_PROGRESS = "in-progress"
 DONE = "done"
 
 VALID_STATUSES = [TODO, IN_PROGRESS, DONE]
 
-tasks = [
-    {"id": 1, "description": "Süt al", "status": TODO},
-    {"id": 2, "description": "Çalış", "status": IN_PROGRESS},
-    {"id": 3, "description": "Spor yap", "status": DONE},
-]
+def load_tasks():
+    if not os.path.isfile(TASKS_FILE):
+        return []
+    try:
+        with open(TASKS_FILE, "r", encoding="utf-8") as file:
+            data = json.load(file)
+    except json.JSONDecodeError:
+        return []
+    if not isinstance(data, list):
+        return []
+    return data
+
+def save_tasks():
+    with open(TASKS_FILE, "w", encoding="utf-8") as file:
+        json.dump(tasks, file, indent=2, ensure_ascii=False)
+
+
+tasks = load_tasks()
 
 def print_tasks(task_list):
     for task in task_list:
@@ -19,7 +37,7 @@ def list_tasks(status=None):
     if status is None:
         return tasks, None
     if status not in VALID_STATUSES:
-        print(f"Geçersiz Durum: {status}")
+        return None, f"Geçersiz Durum: {status}"
     result = []
     for task in tasks:
         if task["status"] == status:
@@ -51,6 +69,7 @@ def add_task(description):
         "status": TODO,
     }
     tasks.append(task)
+    save_tasks()
     return task, None
 
 def find_task(task_id):
@@ -66,6 +85,7 @@ def update_task(task_id, new_description):
     if task is None:
         return None, f"ID {task_id} bulunamadı."
     task["description"] = new_description.strip()
+    save_tasks()
     return task, None
 
 def delete_task(task_id):
@@ -73,6 +93,7 @@ def delete_task(task_id):
     if task is None:
         return None, f"ID {task_id} bulunamadı."
     tasks.remove(task)
+    save_tasks()
     return task, None
 
 def set_status(task_id, status):
@@ -82,5 +103,5 @@ def set_status(task_id, status):
     if task is None:
         return None, f"ID {task_id} bulunamadı."
     task["status"] = status
+    save_tasks()
     return task, None
-
