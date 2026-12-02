@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 tasks.json
 tasks.json.tmp
+tasks.corrupt-*.json

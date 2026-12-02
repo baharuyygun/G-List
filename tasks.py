@@ -1,6 +1,8 @@
 import json
 import os
 
+from datetime import datetime
+
 TASKS_FILE = "tasks.json"
 
 TODO = "todo"
@@ -9,6 +11,23 @@ DONE = "done"
 
 VALID_STATUSES = [TODO, IN_PROGRESS, DONE]
 
+def backup_corrupt_file():
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    backup_name = f"tasks.corrupt-{stamp}.json"
+    os.replace(TASKS_FILE, backup_name)
+    print(f"Uyarı: {TASKS_FILE} okunamadı. Bozuk dosya {backup_name} olarak kaydedildi.")
+
+def is_valid_task(task):
+    if not isinstance(task, dict):
+        return False
+    if not isinstance(task.get("id"), int):
+        return False
+    if not isinstance(task.get("description"), str):
+        return False
+    if task.get("status") not in VALID_STATUSES:
+        return False
+    return True
+
 def load_tasks():
     if not os.path.isfile(TASKS_FILE):
         return []
@@ -16,15 +35,22 @@ def load_tasks():
         with open(TASKS_FILE, "r", encoding="utf-8") as file:
             data = json.load(file)
     except json.JSONDecodeError:
+        backup_corrupt_file()
         return []
     if not isinstance(data, list):
+        backup_corrupt_file()
         return []
+    for task in data:
+        if not is_valid_task(task):
+            backup_corrupt_file()
+            return[]
     return data
 
 def save_tasks():
-    with open(TASKS_FILE, "w", encoding="utf-8") as file:
+    temp_file = TASKS_FILE + ".temp"
+    with open(temp_file, "w", encoding="utf-8") as file:
         json.dump(tasks, file, indent=2, ensure_ascii=False)
-
+    os.replace(temp_file, TASKS_FILE)
 
 tasks = load_tasks()
 
@@ -105,3 +131,21 @@ def set_status(task_id, status):
     task["status"] = status
     save_tasks()
     return task, None
+
+def find_duplicate(description):
+    wanted = description.strip().lower()
+    for task in tasks:
+        if task["description"].strip().lower() == wanted:
+            return task
+    return None
+
+
+
+
+
+
+
+
+
+
+
