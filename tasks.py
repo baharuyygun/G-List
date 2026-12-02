@@ -1,13 +1,58 @@
+TODO = "todo"
+IN_PROGRESS = "in progress"
+DONE = "done"
+
+VALID_STATUSES = [TODO, IN_PROGRESS, DONE]
+
 tasks = [
-    {"id": 1, "description": "Süt al", "status": "todo"},
-    {"id": 2, "description": "Ders çalış", "status": "done"},
-    {"id": 2, "description": "Spor yap", "status": "in-progress"},
+    {"id":1, "description":"Süt al", "status": TODO},
+    {"id":3, "description":"Spor yap", "status": DONE},
 ]
 
-for task in tasks:
-    if task["status"] == "done":
-        print("[x]", task["description"])
-    elif task["status"] == "in-progress":
-        print("[~]", task["description"])
+def print_tasks(task_list):
+    for task in task_list:
+        print(task["id"], task["description"], task["status"])
+
+
+def list_tasks(status=None):
+    if status is None:
+        return tasks, None
+    if status not in VALID_STATUSES:
+        print(f"Geçersiz Durum: {status}")
+    result = []
+    for task in tasks:
+        if task["status"] == status:
+            result.append(task)
+    return result, None
+
+def show_tasks(status=None):
+    items, error = list_tasks(status)
+    if error:
+        print("Hata:", error)
     else:
-        print("[ ]", task["description"])
+        print_tasks(items)
+
+def next_id():
+    if not tasks:
+        return 1
+    highest = 0
+    for task in tasks:
+        if task["id"] > highest:
+            highest = task["id"]
+    return highest + 1
+
+def add_task(description):
+    if not description or not description.strip():
+        return None, "Açıklama boş olamaz."
+    task ={
+        "id":next_id(),
+        "description": description.strip(),
+        "status": TODO,
+    }
+    tasks.append(task)
+    return task, None
+
+
+task, error = add_task("Kitap oku")
+task, error = add_task("   ")
+print(task, error)
