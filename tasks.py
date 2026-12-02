@@ -5,8 +5,9 @@ DONE = "done"
 VALID_STATUSES = [TODO, IN_PROGRESS, DONE]
 
 tasks = [
-    {"id":1, "description":"Süt al", "status": TODO},
-    {"id":3, "description":"Spor yap", "status": DONE},
+    {"id": 1, "description": "Süt al", "status": TODO},
+    {"id": 2, "description": "Çalış", "status": IN_PROGRESS},
+    {"id": 3, "description": "Spor yap", "status": DONE},
 ]
 
 def print_tasks(task_list):
@@ -52,7 +53,34 @@ def add_task(description):
     tasks.append(task)
     return task, None
 
+def find_task(task_id):
+    for task in tasks:
+        if task["id"] == task_id:
+            return task
+    return None
 
-task, error = add_task("Kitap oku")
-task, error = add_task("   ")
-print(task, error)
+def update_task(task_id, new_description):
+    if not new_description or not new_description.strip():
+        return None, "Yeni açıklama boş olamaz."
+    task = find_task(task_id)
+    if task is None:
+        return None, f"ID {task_id} bulunamadı."
+    task["description"] = new_description.strip()
+    return task, None
+
+def delete_task(task_id):
+    task = find_task(task_id)
+    if task is None:
+        return None, f"ID {task_id} bulunamadı."
+    tasks.remove(task)
+    return task, None
+
+def set_status(task_id, status):
+    if status not in VALID_STATUSES:
+        return None, f"Geçersiz: {status}."
+    task = find_task(task_id)
+    if task is None:
+        return None, f"ID {task_id} bulunamadı."
+    task["status"] = status
+    return task, None
+
