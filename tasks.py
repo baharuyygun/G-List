@@ -10,6 +10,11 @@ IN_PROGRESS = "in-progress"
 DONE = "done"
 
 VALID_STATUSES = [TODO, IN_PROGRESS, DONE]
+EMPTY_MESSAGES =   {
+    TODO: "Yapılacak görev yok.",
+    IN_PROGRESS: "Devam eden görev yok.",
+    DONE: "Bitirilmiş görev yok."
+}
 
 def backup_corrupt_file():
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -74,6 +79,11 @@ def show_tasks(status=None):
     items, error = list_tasks(status)
     if error:
         print("Hata:", error)
+    elif not items:
+        if status is None:
+            print("Henüz görev yok.")
+        else:
+            print(EMPTY_MESSAGES[status])
     else:
         print_tasks(items)
 
